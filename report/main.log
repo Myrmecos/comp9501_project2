@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.22 (TeX Live 2022/dev/Debian) (preloaded format=pdflatex 2024.3.16)  1 DEC 2026 17:19
+This is pdfTeX, Version 3.141592653-2.6-1.40.22 (TeX Live 2022/dev/Debian) (preloaded format=pdflatex 2024.3.16)  1 DEC 2026 17:32
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -834,30 +834,29 @@ File: figures/full_ablation.png Graphic file (type png)
 <use figures/full_ablation.png>
 Package pdftex.def Info: figures/full_ablation.png  used on input line 61.
 (pdftex.def)             Requested size: 365.68546pt x 265.30203pt.
-<figures/ll20_ablation.png, id=347, 598.235pt x 422.07687pt>
-File: figures/ll20_ablation.png Graphic file (type png)
-<use figures/ll20_ablation.png>
-Package pdftex.def Info: figures/ll20_ablation.png  used on input line 85.
+<figures/20_ablation.png, id=346, 598.235pt x 422.07687pt>
+File: figures/20_ablation.png Graphic file (type png)
+<use figures/20_ablation.png>
+Package pdftex.def Info: figures/20_ablation.png  used on input line 70.
 (pdftex.def)             Requested size: 365.68546pt x 258.0075pt.
- [7 <./figures/overall_depth_vs_hand_depth_MAE.png>]) (./sections/discussion.te
-x
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [8 <./figures/thermal_reconstruction_MAE.png> <./figures/pose_estimation.png>]
 )
-(./main.bbl [9 <./figures/full_ablation.png>]) [10 <./figures/ll20_ablation.png
->] (./main.aux)
+(./sections/discussion.tex
+Underfull \vbox (badness 4752) has occurred while \output is active []
+
+ [7 <./figures/overall_depth_vs_hand_depth_MAE.png>] [8 <./figures/thermal_reco
+nstruction_MAE.png> <./figures/pose_estimation.png>]) (./main.bbl [9 <./figures
+/full_ablation.png>]) [10 <./figures/20_ablation.png>] (./main.aux)
 Package rerunfilecheck Info: File `main.out' has not changed.
 (rerunfilecheck)             Checksum: 11C04438CBF0A31F2E440AABFB4D09A6;1843.
  ) 
 Here is how much of TeX's memory you used:
- 20864 strings out of 480247
- 392130 string characters out of 5896151
- 661051 words of memory out of 5000000
- 38342 multiletter control sequences out of 15000+600000
+ 20862 strings out of 480247
+ 392095 string characters out of 5896151
+ 660880 words of memory out of 5000000
+ 38341 multiletter control sequences out of 15000+600000
  499026 words of font info for 71 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
- 84i,12n,89p,1333b,344s stack positions out of 5000i,500n,10000p,200000b,80000s
+ 84i,12n,89p,1333b,442s stack positions out of 5000i,500n,10000p,200000b,80000s
 {/usr/share/texmf/fonts/enc/dvips/cm-super/cm-super-t1.enc}{/usr/share/texliv
 e/texmf-dist/fonts/enc/dvips/base/8r.enc}</usr/share/texlive/texmf-dist/fonts/t
 ype1/public/amsfonts/cm/cmbx10.pfb></usr/share/texlive/texmf-dist/fonts/type1/p
@@ -874,10 +873,10 @@ nts/type1/public/amsfonts/symbols/msbm10.pfb></usr/share/texmf/fonts/type1/publ
 ic/cm-super/sftt1000.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/u
 tmb8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmr8a.pfb></usr
 /share/texlive/texmf-dist/fonts/type1/urw/times/utmri8a.pfb>
-Output written on main.pdf (10 pages, 853679 bytes).
+Output written on main.pdf (10 pages, 852876 bytes).
 PDF statistics:
- 477 PDF objects out of 1000 (max. 8388607)
- 318 compressed objects within 4 object streams
- 63 named destinations out of 1000 (max. 500000)
+ 475 PDF objects out of 1000 (max. 8388607)
+ 316 compressed objects within 4 object streams
+ 62 named destinations out of 1000 (max. 500000)
  164 words of extra memory for PDF output out of 10000 (max. 10000000)
 

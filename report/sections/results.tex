@@ -1,6 +1,6 @@
 \section{Results}
 \subsection{Pose accuracy across fusion designs}
-Early reaches 2.43\,cm MPJPE on the pose test set, a 10.3\% improvement over TAPOR (Table~\ref{tab:main}, Figure~\ref{fig:mpjpe}). Late comes within 0.07\,cm of Early using pooled cues to correct an initial skeleton. Map gives a smaller improvement, even though it retains the inverse network's local features. Early and Map both preserve local geometry. Only Early gives the spatial and keypoint encoders the same four pixel-aligned channels.
+Early reaches 2.43\,cm MPJPE on the pose test set, a 10.3\% improvement over TAPOR (Table~\ref{tab:main}). Late comes within 0.07\,cm of Early using pooled cues to correct an initial skeleton. Map gives a smaller improvement, even though it retains the inverse network's local features. Early and Map both preserve local geometry. Only Early gives the spatial and keypoint encoders the same four pixel-aligned channels.
 
 \begin{table}[h!]\centering
 \caption{Pose and thermal errors on the TAPOR pose test set and classification accuracy on the seven-gesture test set. The TAPOR baseline is the project run \texttt{vanilla\_full}. Dashes denote metrics unavailable for pose-only models.}
@@ -22,12 +22,6 @@ Map   & 2.61 & 4.59 & 4.54 & 0.259 & 89.34\\
 \bottomrule
 \end{tabular}
 \end{table}
-
-\begin{figure}[ht]
-\centering\includegraphics[width=0.92\linewidth]{figures/overall_MPJPE.png}
-\caption{Official-test MPJPE for baselines and the four PhyPose fusion designs. Early attains the lowest error (2.43\,cm).}
-\label{fig:mpjpe}
-\end{figure}
 
 \paragraph{Depth accuracy and finger articulation.}
 Early has the lowest pixelwise depth error (3.82\,cm) and masked thermal reconstruction error ($0.162\,^\circ$C); Figures~\ref{fig:depth} and~\ref{fig:recon} summarize these rankings. Trunk recovers the mean hand distance more accurately (3.34 vs.\ 3.78\,cm), yet gives the largest pose error of the four. The two rankings measure different properties of a prediction. Offsets on opposite sides of the palm can cancel in a mean-depth estimate, while every displaced joint contributes a positive distance to MPJPE.
@@ -54,39 +48,20 @@ Early also gives the highest seven-class accuracy, 93.22\% against 92.35\% for T
 \end{figure}
 
 \subsection{When does forward reconstruction help?}
-\paragraph{Full labels.}
-To probe the reconstruction objective specifically, we disable the forward model and its reconstruction loss while retaining each inverse estimator, its supervised depth objectives, and its connection to the pose decoder. Full and No-Forward therefore share the same physical maps and fusion pathways; they differ in whether thermal reconstruction provides an additional training signal. Figure~\ref{fig:full} shows the paired test errors. Early improves from 2.49 to 2.43\,cm when reconstruction is enabled. Even without this loss, Early improves on the 2.71\,cm thermal baseline. Late changes by only 0.01\,cm, and both Trunk and Map favor the run without reconstruction.
+To probe the reconstruction objective specifically, we disable the forward model and its reconstruction loss while retaining each inverse estimator, its supervised depth objectives, and its connection to the pose decoder. Full and No-Forward therefore share the same physical maps and fusion pathways; they differ in whether thermal reconstruction provides an additional training signal. Figure~\ref{fig:ablation}(a) shows official-test MPJPE with full labels. Early improves from 2.49 to 2.43\,cm when reconstruction is enabled. Even without this loss, Early improves on the 2.71\,cm thermal baseline. Late changes by only 0.01\,cm, and both Trunk and Map favor the run without reconstruction.
+
+When only 20\% of training frames carry depth and joint annotations, the full procedure can also exploit the remaining thermal frames for reconstruction pretraining, while No-Forward trains on the labeled subset alone. Figure~\ref{fig:ablation}(b) reports validation MPJPE in this setting. Early benefits most from the full procedure (3.56 vs.\ 3.88\,cm), and Late likewise favors Full; Trunk and Map slightly favor No-Forward.
 
 \begin{figure}[ht]
-\centering\includegraphics[width=0.92\linewidth]{figures/full_ablation.png}
-\caption{Official-test MPJPE with full labels: Full vs.\ No-Forward for each fusion design.}
-\label{fig:full}
-\end{figure}
-
-\paragraph{Partial labels.}
-Table~\ref{tab:ablation} gives validation MPJPE when only a fraction of the training frames carries depth and joint annotations. Here the full procedure can also exploit the remaining thermal frames for reconstruction pretraining. Figure~\ref{fig:ll20} highlights the 20\% labeled setting discussed in the abstract.
-
-\begin{table}[h!]\centering
-\caption{Limited-label validation MPJPE in cm. Each pair gives Full / No-Forward at the indicated labeled fraction. Bold marks the lower error within each pair.}
-\label{tab:ablation}
-\small\setlength{\tabcolsep}{7pt}
-\begin{tabular}{@{}lcccc@{}}
-\toprule
-Labeled & Early & Trunk & Late & Map\\ \midrule
-5\% & 4.272 / \textbf{4.027} & \textbf{4.190} / 4.250 & \textbf{4.208} / 4.331 & 4.294 / \textbf{4.181}\\
-10\% & \textbf{3.784} / 3.794 & 4.085 / \textbf{3.928} & \textbf{3.715} / 3.909 & 3.847 / \textbf{3.762}\\
-20\% & \textbf{3.556} / 3.880 & 3.778 / \textbf{3.713} & \textbf{3.730} / 3.886 & 3.799 / \textbf{3.731}\\
-60\% & \textbf{3.250} / 3.414 & \textbf{3.456} / 3.661 & 3.792 / \textbf{3.546} & \textbf{3.355} / 3.377\\
-\bottomrule
+\centering
+\begin{tabular}{@{}cc@{}}
+\includegraphics[width=0.48\linewidth]{figures/full_ablation.png} &
+\includegraphics[width=0.48\linewidth]{figures/20_ablation.png} \\
+\small (a) Full labels (test MPJPE) &
+\small (b) 20\% labels (val.\ MPJPE)
 \end{tabular}
-\end{table}
-
-\begin{figure}[ht]
-\centering\includegraphics[width=0.92\linewidth]{figures/ll20_ablation.png}
-\caption{Validation MPJPE at 20\% labeled frames: Full vs.\ No-Forward for Early, Trunk, Late, and Map.}
-\label{fig:ll20}
+\caption{Full vs.\ No-Forward MPJPE for Early, Trunk, Late, and Map. (a)~Official test under full supervision. (b)~Validation when 20\% of training frames are labeled.}
+\label{fig:ablation}
 \end{figure}
 
-At 20\% labels, Early benefits most from the full procedure: its error falls from 3.880 to 3.556\,cm. At 5\%, the same comparison favors No-Forward by 0.245\,cm. The dependence on architecture persists at 60\%, where Early, Trunk and Map favor the full procedure and Late favors No-Forward.
-
-Taken together, these Full vs.\ No-Forward comparisons isolate the reconstruction training signal while maps and pose pathways remain in place. Under full supervision the reconstruction term has only a small and design-dependent effect on MPJPE; with partial labels it helps some fusion--fraction pairs and hurts others. Gains of PhyPose over the smaller thermal baseline should likewise not be attributed to the reconstruction loss alone.
+Taken together, these Full vs.\ No-Forward comparisons isolate the reconstruction training signal while maps and pose pathways remain in place. Under full supervision the reconstruction term has only a small and design-dependent effect on MPJPE; at 20\% labels it helps some fusion designs and not others. Gains of PhyPose over the smaller thermal baseline should likewise not be attributed to the reconstruction loss alone.
