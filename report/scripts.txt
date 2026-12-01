@@ -1,0 +1,55 @@
+Moving to PhyPose-Trunk. The idea is to avoid a separate inverse U-Net and let the physics branch and the pose branch share the same thermal spatial representation.
+
+The thermal frame first goes through the Thermo-Space Encoder to produce a shared feature map F. A lightweight Primitive Head predicts depth and the other physical primitives from F, then ForwardThermal reconstructs the thermal signal. For pose estimation, F is modulated by pooled physics cues through FiLM. In parallel, the KPL extractor uses the thermal frame together with predicted depth and emissivity to form joint features, and the decoder outputs 21 three-dimensional joints.
+
+So Trunk tests whether shared representation learning can reduce redundancy while still coupling physics and pose supervision.
+
+Our third design is PhyPose-Late. Here, we keep the thermal pose pathway independent at first: the thermal encoder, KPL extractor, and decoder produce an initial pose, Joints-zero.
+
+In parallel, an inverse U-Net predicts physical primitives and the forward model provides reconstruction supervision. Rather than injecting full physical maps into early pose features, we summarize them into global cues, including depth statistics, emissivity, temperature, mask-related depth, and ambient temperature.
+
+A gated fusion MLP uses these cues to predict a joint correction delta and a gate g. The final pose is Joints-zero plus g times delta. This lets the model use physics as a controlled late correction when the global physical cues are useful.
+
+Finally, PhyPose-Map is designed to preserve spatial physical information for pose retrieval.
+
+The inverse U-Net predicts the physical primitives. We pack the normalized thermal frame, depth, emissivity, surface temperature, and mask into a Spatial Builder CNN, producing a physical spatial map. We also add a projected inverse-network feature to this map, then use FiLM for global physics conditioning.
+
+The KPL extractor receives the thermal frame together with depth and produces 21 joint queries. The position retrieval decoder lets these queries attend over the spatial map before predicting the final 3D joints.
+
+Compared with Late fusion, Map retains spatial physical cues until the final retrieval stage. I will now pass to the next speaker for the experimental results.
+
+---
+
+This is the comparison between our four models against the baselines.
+We chose three baselines. One is mediapipe 3d, which comes from google 2020’s work Mediapipe hands and adapted to single-channel thermal input. (95.7%)
+(2M parameters.)
+
+The other is Nanotapor.
+It is Tapor’s lightweight EdgeTapor student model. This is designed to be used for real-time system.
+Then we have the original Tapor directly from the code release. The pretrained model provided by the author has an accuracy of 2.6 centimeters, while ours trained on the released dataset is 2.71 centimeters.
+As shown in this figure, our phypose-early model has the best performance, followed by phypose-late and phypose-map. Phypose-trunk is slightly worse than Tapor.
+---
+This is the estimated depth error. On the left we show the Mae of the entire depth map versus the MAE of depth corresponding to hand region only. This shows that Phypose-early model has the best depth MAE for the overall depth reconstruction, (and the general trend is that with better general depth reconstruction, we can have better hand depth reconstruction.)
+The trunk model may be trained in feature extraction stage to focus more on the hands, so it achieved best hand depth MAE. 
+
+The thermal reconstruction error is also smallest for the Phypose-early model.
+---
+We also tested the gesture recognition accuracy. Our Phypose-early model also gained a slight edge over TAPOR. However, other Phypose models had worse classification results.
+---
+We also performed ablation study. 
+We compared our phypose model with or without the physical branch. We see that when trained on the original, large dataset, the difference between ablated version and full version is small.
+
+So we tried to simulate scenario where we have large amount of unlabeled thermal images and few thermal images coupled with depth labels. The model with physical branch can conduct self-supervised learning on the unlabeled thermal, because physical branch does not rely on depth label.
+
+With only 20% labeled data, the phypose models seem to close the gap or slightly improved performance compared to ablated model without physical branch. However, the improvement is small and may not help us conclude that physical model does provide improvement.
+---
+In conclusion, our phypose models can produce slightly better metric results than TAPOR with the help of our physical branch.
+
+This may be because of the incorporation of high-quality physical information, which acts as effective intermediate representation.
+This leads to better depth reconstruction that aids better performance.
+
+However, we should note that first, we have large set of parameters, almost 10 times that of TAPOR, so part of the gain comes from larger model, and the large model may not be suitable for edge deployment.
+
+Second, we should note that there may be gain from physical branch, but it is not very large, 
+For the physical branch to be effective, it needs to be very accurate to match real-world signal propagation, which requires very careful model design.
+So we may need to perform more careful modifications and tuning to our models for further investigation in the future.
