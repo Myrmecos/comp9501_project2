@@ -7,7 +7,6 @@ unused/
 third_party/
 paper_report/
 data_overview/
-report/
 RUNBOOK.md
 
 # --- Large datasets (regenerate splits from scripts; keep JSON whitelisted) ---

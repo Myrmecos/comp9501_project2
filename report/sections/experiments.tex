@@ -1,0 +1,22 @@
+\section{Experimental setup}
+\paragraph{Data and baselines.}
+The TAPOR dataset pairs thermal frames with 21-joint labels captured by Leap Motion and depth measurements from a RealSense D435~\cite{tapor}. We partition valid frames from 123 training recordings at the frame level, allocating 26,751 frames to training, 3,343 to validation and 3,345 to a holdout. The pose test set contains 39,710 valid frames from the 207 recordings listed in the official inference protocol. We select checkpoints by validation mean per-joint position error (MPJPE). The four PhyPose variants use one thermal frame per prediction. We compare them with the thermal adaptation of MediaPipe3D~\cite{mediapipe,tapor}, NanoTapor~\cite{tapor} and the project's TAPOR baseline, which uses the current frame and nine preceding frames.
+
+\paragraph{Establishing the TAPOR reference.}
+Our \href{https://github.com/Myrmecos/comp9501_project2/blob/ea7962e8473d789d01945b643f11452991d4777e/results/tapor/README.md}{baseline replication} evaluated the released weights with TAPOR\textquotesingle s inference code. This evaluation retained 35,200 frames and gave 2.60\,cm MPJPE, compared with 2.36\,cm in the authors' archived predictions on 25,472 frames. On the 24,960 frames common to both evaluations, the two estimates agreed at 2.26\,cm. In a separate 200-epoch run of the upstream training procedure, our checkpoint gave 3.08\,cm on those same frames.
+
+For the architecture comparison below, we train the TAPOR base1 model in our pipeline and evaluate every model on the same 39,710 frames. Its 2.71\,cm test error is the reference for the reported improvements.
+
+\paragraph{Optimization and evaluation.}
+The PhyPose models use AdamW~\cite{adamw} with a learning rate of $10^{-4}$ and weight decay of $10^{-5}$, for up to 200 epochs with early stopping. We compare predictions directly with the released joint coordinates, before wrist alignment. For $N$ frames and $K=21$ joints, the mean per-joint position error is
+\begin{equation}
+  \mathrm{MPJPE}=\frac{1}{NK}\sum_{i=1}^{N}\sum_{j=1}^{K}
+    \left\|\hat{\mathbf p}_{ij}-\mathbf p_{ij}\right\|_2 .
+\end{equation}
+This absolute error includes both displacement of the whole hand and errors in finger articulation. We report it in centimeters. For the physical outputs, an adaptive threshold on temperature relative to ambient defines the evaluation mask. The depth-map target uses measured depths within that mask, replacing values more than 12\,cm from the annotated hand depth with the hand-depth label. We report mean absolute error (MAE) for pixelwise depth, mask-averaged hand depth and reconstructed temperature.
+
+\paragraph{Gesture recognition and label availability.}
+For gesture recognition, we freeze each pose model and fit a classifier to its predicted joint coordinates. The seven-class split is stratified by gesture at the frame level and contains 5,488 test frames, with 784 per class. The classifier receives only the predicted skeleton.
+
+\paragraph{Limited labels.}
+For this split we exclude 11 training recordings whose filenames also occur in the official test list. The remaining pool provides 27,652 frames from 101 training recordings and a fixed validation set of 2,937 frames from 11 other recordings. A common seeded ordering determines which frames retain pose and depth labels. At 5\%, 1,383 frames carry paired labels. At 20\%, 5,531 do. Full uses the complementary thermal-only frames for reconstruction pretraining before fine-tuning on the labeled subset. No-Forward trains its inverse and pose branches on that same labeled subset.

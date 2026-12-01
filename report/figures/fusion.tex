@@ -1,0 +1,28 @@
+% Each row branches from one input, then reunites at a distinct fusion site.
+\begin{tikzpicture}[x=1cm,y=1cm, font=\footnotesize,
+  branch/.style={draw=black!40,rounded corners=2pt,fill=black!3,
+    minimum width=3.95cm,minimum height=.47cm,inner sep=2pt},
+  fusion/.style={draw=teal!65!black,rounded corners=2pt,fill=teal!7,
+    text width=3.2cm,align=center,minimum height=.87cm,inner sep=3pt},
+  flow/.style={-{Stealth[length=1.25mm]},draw=black!65,thin}]
+\newcommand{\poserow}[5]{
+  \begin{scope}[yshift=#1cm]
+    \node[anchor=west,font=\bfseries\small] at (0,.29) {#2};
+    \node (thermal) at (.59,-.20) {frame $X$};
+    \node[branch] (top) at (4.12,.30) {#3};
+    \node[branch] (bottom) at (4.12,-.30) {#4};
+    \node[fusion] (join) at (8.63,0) {#5};
+    \draw[flow] (thermal.east) -- (1.64,-.20) |- (top.west);
+    \draw[flow] (1.64,-.20) |- (bottom.west);
+    \draw[flow] (top.east) -- ([yshift=6pt]join.west);
+    \draw[flow] (bottom.east) -- ([yshift=-6pt]join.west);
+  \end{scope}}
+\poserow{0}{Early}{Inverse U-Net: $d,\epsilon,T_s$}{Thermal channel $X$}
+  {Stack channels before\\both pose encoders}
+\poserow{-1.24}{Trunk}{Spatial trunk $\to$ primitive head}{Shared spatial features}
+  {Modulate trunk and enrich\\keypoint inputs}
+\poserow{-2.48}{Late}{Inverse U-Net: pooled cues}{Thermal pose estimate $J_0$}
+  {Correct joint coordinates\\$J=J_0+g\,\Delta J$}
+\poserow{-3.72}{Map}{Physical map + inverse features}{Joint queries from $(X,d)$}
+  {Retrieve local features\\for each joint}
+\end{tikzpicture}

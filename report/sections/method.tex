@@ -1,0 +1,62 @@
+\section{Method}
+Given a sensor temperature frame $T$ and ambient temperature $T_a$, our goal is a set of joint positions $J\in\mathbb{R}^{21\times3}$. All four designs use the ambient-relative image $X=T-T_a$ and a common position-retrieval decoder. They differ in the information that reaches its spatial and joint-specific encoders.
+
+\subsection{Estimating geometry from temperature}
+An inverse network predicts five maps on the thermal grid: depth $d$, emissivity $\epsilon$, surface temperature $T_s$, a reflection coefficient $r$, and a hand-mask probability. The mask identifies where the hand is likely to be. Depth gives a distance estimate, while the surface terms allow different combinations of temperature and material properties to explain a sensor reading. Figure~\ref{fig:maps} shows three estimated channels available to the early-fusion model.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\linewidth]{figures/physical-maps.pdf}
+\caption{A thermal observation and three physical channels estimated by PhyPose-Early on the same TAPOR test frame. Estimated channels are displayed inside the evaluation mask. The predicted depth varies across the palm and fingers. Early preserves those locations when it stacks the channels.}
+\label{fig:maps}
+\end{figure}
+
+We adapt the inverse--forward formulation of TAP3D~\cite{tap3d} to the hand by using a learnable distance attenuation term and a residual temperature correction. For a pixel, let $S$ and $A$ be surface and ambient temperatures in kelvin, and let $\sigma$ be the Stefan--Boltzmann constant. The model combines self-emission with reflected ambient radiation and attenuates the result with distance:
+\begin{equation}
+  L = \frac{\epsilon\,\sigma S^4 + (1-\epsilon)\,r\,\sigma A^4}
+                {1+\alpha\,\max(d-0.2,0)} .
+  \label{eq:forward}
+\end{equation}
+Depth is in meters and the attenuation coefficient $\alpha$ is learned and constrained to be nonnegative. A fourth-root conversion, learned gain and offset yield a temperature prediction. A small convolutional network adds a residual correction for departures from this model. The reconstruction loss compares the result with $T$ on hand pixels. The measured frame thus provides supervision even when joint coordinates are unavailable.
+
+\subsection{Where geometry enters joint retrieval}
+The pose network has two encoders with distinct roles. The spatial encoder preserves a grid of candidate locations. The keypoint encoder pools image features and projects them into 21 tokens, one for each joint. Each token depends on the input frame. The index fingertip and the wrist, for example, query the same grid with different feature vectors.
+
+Let $q_j$ be the query for joint $j$, and let $k_p$ and $v_p$ be the key and value projected from spatial location $p$. With scaled dot-product attention~\cite{attention}, one head of dimension $h$ retrieves
+\begin{equation}
+ a_{jp}=\frac{\exp(q_j^\top k_p/\sqrt{h})}{\sum_{p'}\exp(q_j^\top k_{p'}/\sqrt{h})},
+ \qquad u_j=\sum_p a_{jp}v_p .
+ \label{eq:retrieval}
+\end{equation}
+After cross-attention, self-attention exchanges information among joints before a shared head predicts their coordinates. The fusion point determines which parts of this calculation can use geometry. Supplying depth to the spatial encoder can change the evidence $v_p$ at a pixel and the key $k_p$ used to match it. Supplying depth to the keypoint encoder can also change what the joint searches for, through $q_j$. Late fusion acts only after the decoder has predicted the skeleton (Figure~\ref{fig:fusion}).
+
+\begin{figure}[ht]
+\centering\input{figures/fusion}
+\caption{Four ways to fuse physics with joint retrieval. Each row traces the information available to the pose estimator. The full models also use estimated physical quantities to reconstruct the observed thermal frame during training.}
+\label{fig:fusion}
+\end{figure}
+
+\paragraph{Early: align physical channels before feature extraction.}
+An inverse U-Net~\cite{unet} predicts the physical maps. We concatenate $X$, $d$, $\epsilon$ and scaled $T_s$ at each pixel and feed this tensor to both pose encoders. The spatial encoder can learn a feature for a local combination of heat and depth. The keypoint encoder sees the same combination when constructing a query. Pooled physical cues and ambient temperature also modulate the spatial channels through FiLM~\cite{film}, a learned channel-wise scale and shift.
+
+\paragraph{Trunk: share spatial features across tasks.}
+A single thermal encoder produces a feature grid for both joint retrieval and physical estimation. A convolutional head predicts the five maps from that grid. Pooled physical cues modulate the shared features, and the keypoint encoder takes $X$, $d$ and $\epsilon$ as input. Sharing the trunk reduces parameter count and gives the dense reconstruction and joint objectives access to the same spatial representation.
+
+\paragraph{Late: correct a thermal pose.}
+A thermal-only pathway first predicts a complete skeleton $J_0$. A parallel U-Net summarizes the scene using mean, maximum and mask-weighted depth, mean emissivity and surface temperature, and ambient temperature. A multilayer perceptron takes these six values together with $J_0$ and predicts a joint-wise offset $\Delta J$ and one gate $g\in[0,1]$ per frame. The final pose is $J_0+g\Delta J$. Pooling preserves a cue to the overall distance of the hand while removing the pixel location of each depth estimate.
+
+\paragraph{Map: let each joint query a physical feature map.}
+A spatial encoder processes $X$, $d$, $\epsilon$, $T_s$ and the predicted mask. It adds a projection of the inverse U-Net features, retaining local information from before the five output maps were formed. Joint queries are extracted from $X$ and $d$ and attend to the resulting grid. Relative to Early, Map assigns the thermal and physical channels different roles in forming queries and spatial features.
+
+\subsection{Training objectives}
+The supervision reflects which quantities the dataset observes. For pose, we minimize squared joint-coordinate error and squared errors in bone lengths. The first term supervises the hand's location and articulation. The second penalizes changes in the distances between connected joints, including when their individual coordinate errors are small.
+
+For geometry, let $M$ be the set of mask pixels, $d_p^*$ the depth target at a hand pixel, $z^*$ the annotated hand distance, and $\rho$ the smooth L1 loss. The two depth terms for one frame are
+\begin{equation}
+ \mathcal L_\mathrm{map}=\frac{1}{|M|}\sum_{p\in M}\rho(d_p-d_p^*),
+ \qquad
+ \mathcal L_\mathrm{hand}=\rho\!\left(\frac{1}{|M|}\sum_{p\in M}d_p-z^*\right).
+ \label{eq:depth}
+\end{equation}
+The order of averaging matters. Two fingers with opposite depth errors can yield a small hand loss even while both contribute to the map loss. The mask head learns from a binary target derived from thermal contrast. Emissivity, surface temperature and reflection receive their physical training signal through reconstructed temperature. Multiple combinations of these quantities can explain the same pixel, which makes direct supervision of depth particularly valuable.
+
+During the first 30 epochs the full-model schedule emphasizes depth and reconstruction. It then gives greater weight to joint and bone errors and detaches selected physical cues on their path into the pose network. The joint decoder reads the inverse estimates directly. Thermal reconstruction supervises these estimates during training.

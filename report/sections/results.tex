@@ -1,0 +1,81 @@
+\section{Results}
+\subsection{Pose accuracy across fusion designs}
+Early reaches 2.43\,cm MPJPE on the pose test set, a 10.3\% improvement over TAPOR (Table~\ref{tab:main}). Late comes within 0.07\,cm of Early using pooled cues to correct an initial skeleton. Map gives a smaller improvement, even though it retains the inverse network's local features. Early and Map both preserve local geometry. Only Early gives the spatial and keypoint encoders the same four pixel-aligned channels.
+
+\begin{table}[h!]\centering
+\caption{Pose and thermal errors on the TAPOR pose test set and classification accuracy on the seven-gesture test set. The TAPOR baseline is the project run \texttt{vanilla\_full}. Dashes denote metrics unavailable for pose-only models.}
+\label{tab:main}
+\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+& MPJPE & Depth map & Hand depth & Thermal & Gesture\\
+Model & (cm) $\downarrow$ & MAE (cm) $\downarrow$ & MAE (cm) $\downarrow$ & MAE ($^\circ$C) $\downarrow$ & acc. (\%) $\uparrow$\\
+\midrule
+MediaPipe3D & 3.42 & --- & --- & --- & 85.91\\
+NanoTapor   & 3.45 & --- & --- & --- & 79.94\\
+TAPOR       & 2.71 & --- & --- & --- & 92.35\\
+\midrule
+Early & \textbf{2.43} & \textbf{3.82} & 3.78 & \textbf{0.162} & \textbf{93.22}\\
+Trunk & 2.75 & 3.98 & \textbf{3.34} & 0.164 & 87.50\\
+Late  & 2.50 & 4.36 & 4.26 & 0.180 & 91.33\\
+Map   & 2.61 & 4.59 & 4.54 & 0.259 & 89.34\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Depth accuracy and finger articulation.}
+Early has the lowest pixelwise depth error (3.82\,cm) and masked thermal reconstruction error ($0.162\,^\circ$C). Trunk recovers the mean hand distance more accurately (3.34 vs.\ 3.78\,cm), yet gives the largest pose error of the four. The two rankings measure different properties of a prediction. Offsets on opposite sides of the palm can cancel in a mean-depth estimate, while every displaced joint contributes a positive distance to MPJPE.
+
+\paragraph{Transfer to gestures.}
+Early also gives the highest seven-class accuracy, 93.22\% against 92.35\% for TAPOR. The other variants illustrate the difference between the tasks. Late and Map place joints closer to their targets on average, yet their gesture accuracies fall below TAPOR. An error that shifts the whole hand affects absolute MPJPE, while a smaller error that changes which finger is extended can alter the gesture label.
+
+\subsection{Hand distance and finger configuration}
+Absolute joint error combines displacement of the entire hand with errors in finger configuration. Two \href{https://github.com/Myrmecos/comp9501_project2/blob/ea7962e8473d789d01945b643f11452991d4777e/results_presentation/presentation_plots.py}{archived diagnostics} compare the depth and joint predictions on individual frames. Both use a subsample drawn at a stride of 20 from the official test frames. Figure~\ref{fig:distance} groups frames by annotated hand distance. Figure~\ref{fig:examples} follows two individual hands from the thermal observation to the predicted skeleton.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\linewidth]{figures/distance.png}
+\caption{Pose and hand-depth errors by sensor distance in the archived checkpoint evaluation. Hybrid A--D denote Early, Trunk, Late and Map, respectively. Each point is a bin mean. The three bins contain 1,054, 764 and 139 sampled frames. Hand3d is the thermal adaptation of Zimmermann and Brox~\cite{hand3d,tapor}.}
+\label{fig:distance}
+\end{figure}
+
+\paragraph{Hand-depth error is largest in the farthest bin.}
+In the 25--35\,cm and 35--45\,cm bins, all four designs estimate mean hand distance to within about 4\,cm on average. At 45--80\,cm, their errors rise to roughly 12--15\,cm. Pose error follows a different pattern. Early and Late stay near 2.5\,cm across the three bins, while Trunk's pose error increases with distance.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\linewidth]{figures/pose-examples.pdf}
+\caption{Selected frames from the diagnostic sample. White landmarks overlay the thermal measurement. Predicted and target depth share a color scale within each row, with yellow indicating greater distance. The skeletons are wrist-aligned for display. Black denotes the target, orange denotes TAPOR and red denotes Early. The reported pose errors use the released coordinates before alignment.}
+\label{fig:examples}
+\end{figure}
+
+\paragraph{A depth failure with a small joint error.}
+In Figure~\ref{fig:examples}(a), several extended fingers are visible. This frame has the lowest Early pose error among sampled hands at 15--45\,cm. Early achieves 0.5\,cm MPJPE, compared with 1.2\,cm for TAPOR, although its mean hand-depth error is 2.3\,cm. In (b), selected for the largest hand-depth error, the predicted depth over the warm region is nearly uniform and much too shallow. The distance error reaches 76.1\,cm, yet Early and TAPOR still give similar absolute joint errors (1.7 and 1.6\,cm). In this frame, the depth head and joint decoder make very different errors even though both observe the same hand.
+
+\subsection{When does forward reconstruction help?}
+\paragraph{Full labels.}
+We disable the forward model and its reconstruction loss while retaining each inverse estimator, its supervised depth objectives and its connection to the pose decoder. Figure~\ref{fig:full} shows the paired test errors. Early improves from 2.49 to 2.43\,cm when reconstruction is enabled. Even without this loss, Early improves on the 2.71\,cm thermal baseline. Late changes by only 0.01\,cm, and both Trunk and Map favor the run without reconstruction.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=.90\linewidth]{figures/full-ablation.pdf}
+\caption{Effect of forward reconstruction with full labels. Each segment joins two separately trained versions of one fusion design on the pose test set. Moving left indicates lower MPJPE.}
+\label{fig:full}
+\end{figure}
+
+\paragraph{Partial labels.}
+Table~\ref{tab:ablation} gives validation MPJPE when only a fraction of the training frames carries depth and joint annotations. Here the full procedure can also exploit the remaining thermal frames for reconstruction pretraining.
+
+\begin{table}[h!]\centering
+\caption{Limited-label validation MPJPE in cm. Each pair gives Full / No-Forward at the indicated labeled fraction. Bold marks the lower error within each pair.}
+\label{tab:ablation}
+\small\setlength{\tabcolsep}{7pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Labeled & Early & Trunk & Late & Map\\ \midrule
+5\% & 4.272 / \textbf{4.027} & \textbf{4.190} / 4.250 & \textbf{4.208} / 4.331 & 4.294 / \textbf{4.181}\\
+10\% & \textbf{3.784} / 3.794 & 4.085 / \textbf{3.928} & \textbf{3.715} / 3.909 & 3.847 / \textbf{3.762}\\
+20\% & \textbf{3.556} / 3.880 & 3.778 / \textbf{3.713} & \textbf{3.730} / 3.886 & 3.799 / \textbf{3.731}\\
+60\% & \textbf{3.250} / 3.414 & \textbf{3.456} / 3.661 & 3.792 / \textbf{3.546} & \textbf{3.355} / 3.377\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At 20\% labels, Early benefits most from the full procedure: its error falls from 3.880 to 3.556\,cm. At 5\%, the same comparison favors No-Forward by 0.245\,cm. The dependence on architecture persists at 60\%, where Early, Trunk and Map favor the full procedure and Late favors No-Forward.
