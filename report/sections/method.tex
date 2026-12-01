@@ -29,9 +29,19 @@ Let $q_j$ be the query for joint $j$, and let $k_p$ and $v_p$ be the key and val
 \end{equation}
 After cross-attention, self-attention exchanges information among joints before a shared head predicts their coordinates. The fusion point determines which parts of this calculation can use geometry. Supplying depth to the spatial encoder can change the evidence $v_p$ at a pixel and the key $k_p$ used to match it. Supplying depth to the keypoint encoder can also change what the joint searches for, through $q_j$. Late fusion acts only after the decoder has predicted the skeleton (Figure~\ref{fig:fusion}).
 
-\begin{figure}[ht]
-\centering\input{figures/fusion}
-\caption{Four ways to fuse physics with joint retrieval. Each row traces the information available to the pose estimator. The full models also use estimated physical quantities to reconstruct the observed thermal frame during training.}
+\begin{figure}[t]
+\centering
+\begin{tabular}{@{}cc@{}}
+\includegraphics[width=0.48\linewidth]{figures/phypose_early.pdf} &
+\includegraphics[width=0.48\linewidth]{figures/phypose_trunk.pdf} \\
+\multicolumn{1}{c}{\small (a) Early} &
+\multicolumn{1}{c}{\small (b) Trunk} \\[0.6em]
+\includegraphics[width=0.48\linewidth]{figures/phypose_late.pdf} &
+\includegraphics[width=0.48\linewidth]{figures/phypose_map.pdf} \\
+\multicolumn{1}{c}{\small (c) Late} &
+\multicolumn{1}{c}{\small (d) Map}
+\end{tabular}
+\caption{Four ways to fuse physics with joint retrieval. Each panel shows where estimated physical maps enter the pose pathway. The full models also use these quantities to reconstruct the observed thermal frame during training.}
 \label{fig:fusion}
 \end{figure}
 

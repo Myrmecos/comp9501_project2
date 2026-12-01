@@ -1,0 +1,106 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyperFirstAtBeginDocument{\AtBeginDocument}
+\HyperFirstAtBeginDocument{\ifx\hyper@anchor\@undefined
+\global\let\oldcontentsline\contentsline
+\gdef\contentsline#1#2#3#4{\oldcontentsline{#1}{#2}{#3}}
+\global\let\oldnewlabel\newlabel
+\gdef\newlabel#1#2{\newlabelxx{#1}#2}
+\gdef\newlabelxx#1#2#3#4#5#6{\oldnewlabel{#1}{{#2}{#3}}}
+\AtEndDocument{\ifx\hyper@anchor\@undefined
+\let\contentsline\oldcontentsline
+\let\newlabel\oldnewlabel
+\fi}
+\fi}
+\global\let\hyper@last\relax 
+\gdef\HyperFirstAtBeginDocument#1{#1}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\citation{hand3d}
+\citation{mediapipe}
+\citation{hand3d}
+\citation{mediapipe}
+\citation{tapor}
+\citation{tapor}
+\citation{tap3d}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}\protected@file@percent }
+\citation{hand3d}
+\citation{mediapipe}
+\citation{tapor}
+\citation{tapor}
+\citation{hand3d}
+\citation{mediapipe}
+\citation{tap3d}
+\citation{tapor}
+\citation{tap3d}
+\@writefile{toc}{\contentsline {section}{\numberline {2}Related work}{2}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{3D hand pose estimation.}{2}{section*.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Geometry from thermal reconstruction.}{2}{section*.2}\protected@file@percent }
+\citation{tap3d}
+\citation{attention}
+\citation{unet}
+\citation{film}
+\@writefile{toc}{\contentsline {section}{\numberline {3}Method}{3}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Estimating geometry from temperature}{3}{subsection.3.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces A thermal observation and three physical channels estimated by PhyPose-Early on the same TAPOR test frame. Estimated channels are displayed inside the evaluation mask. The predicted depth varies across the palm and fingers. Early preserves those locations when it stacks the channels.}}{3}{figure.1}\protected@file@percent }
+\newlabel{fig:maps}{{1}{3}{A thermal observation and three physical channels estimated by PhyPose-Early on the same TAPOR test frame. Estimated channels are displayed inside the evaluation mask. The predicted depth varies across the palm and fingers. Early preserves those locations when it stacks the channels}{figure.1}{}}
+\newlabel{eq:forward}{{1}{3}{Estimating geometry from temperature}{equation.3.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Where geometry enters joint retrieval}{3}{subsection.3.2}\protected@file@percent }
+\newlabel{eq:retrieval}{{2}{3}{Where geometry enters joint retrieval}{equation.3.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Four ways to fuse physics with joint retrieval. Each panel shows where estimated physical maps enter the pose pathway. The full models also use these quantities to reconstruct the observed thermal frame during training.}}{4}{figure.2}\protected@file@percent }
+\newlabel{fig:fusion}{{2}{4}{Four ways to fuse physics with joint retrieval. Each panel shows where estimated physical maps enter the pose pathway. The full models also use these quantities to reconstruct the observed thermal frame during training}{figure.2}{}}
+\@writefile{toc}{\contentsline {paragraph}{Early: align physical channels before feature extraction.}{4}{section*.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Trunk: share spatial features across tasks.}{4}{section*.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Late: correct a thermal pose.}{4}{section*.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Map: let each joint query a physical feature map.}{4}{section*.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Training objectives}{4}{subsection.3.3}\protected@file@percent }
+\citation{tapor}
+\citation{mediapipe}
+\citation{tapor}
+\citation{tapor}
+\citation{adamw}
+\newlabel{eq:depth}{{3}{5}{Training objectives}{equation.3.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}Experimental setup}{5}{section.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Data and baselines.}{5}{section*.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Establishing the TAPOR reference.}{5}{section*.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Optimization and evaluation.}{5}{section*.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Gesture recognition and label availability.}{5}{section*.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Limited labels.}{6}{section*.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5}Results}{6}{section.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Pose accuracy across fusion designs}{6}{subsection.5.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Pose and thermal errors on the TAPOR pose test set and classification accuracy on the seven-gesture test set. The TAPOR baseline is the project run \texttt  {vanilla\_full}. Dashes denote metrics unavailable for pose-only models.}}{6}{table.1}\protected@file@percent }
+\newlabel{tab:main}{{1}{6}{Pose and thermal errors on the TAPOR pose test set and classification accuracy on the seven-gesture test set. The TAPOR baseline is the project run \texttt {vanilla\_full}. Dashes denote metrics unavailable for pose-only models}{table.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Official-test MPJPE for baselines and the four PhyPose fusion designs. Early attains the lowest error (2.43\,cm).}}{6}{figure.3}\protected@file@percent }
+\newlabel{fig:mpjpe}{{3}{6}{Official-test MPJPE for baselines and the four PhyPose fusion designs. Early attains the lowest error (2.43\,cm)}{figure.3}{}}
+\@writefile{toc}{\contentsline {paragraph}{Depth accuracy and finger articulation.}{6}{section*.12}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Pixelwise depth MAE and hand-region depth MAE for Early, Trunk, Late, and Map on the pose test set.}}{7}{figure.4}\protected@file@percent }
+\newlabel{fig:depth}{{4}{7}{Pixelwise depth MAE and hand-region depth MAE for Early, Trunk, Late, and Map on the pose test set}{figure.4}{}}
+\@writefile{toc}{\contentsline {paragraph}{Transfer to gestures.}{7}{section*.13}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}When does forward reconstruction help?}{7}{subsection.5.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Full labels.}{7}{section*.14}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Partial labels.}{7}{section*.15}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Limited-label validation MPJPE in cm. Each pair gives Full / No-Forward at the indicated labeled fraction. Bold marks the lower error within each pair.}}{7}{table.2}\protected@file@percent }
+\newlabel{tab:ablation}{{2}{7}{Limited-label validation MPJPE in cm. Each pair gives Full / No-Forward at the indicated labeled fraction. Bold marks the lower error within each pair}{table.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Masked thermal reconstruction MAE ($^\circ $C) for the four fusion designs. Early is lowest, followed closely by Trunk.}}{8}{figure.5}\protected@file@percent }
+\newlabel{fig:recon}{{5}{8}{Masked thermal reconstruction MAE ($^\circ $C) for the four fusion designs. Early is lowest, followed closely by Trunk}{figure.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Seven-class gesture recognition accuracy (\%) with a frozen pose backbone and a classifier on predicted 21$\times $3 joints.}}{8}{figure.6}\protected@file@percent }
+\newlabel{fig:gesture}{{6}{8}{Seven-class gesture recognition accuracy (\%) with a frozen pose backbone and a classifier on predicted 21$\times $3 joints}{figure.6}{}}
+\bibstyle{plain}
+\bibdata{references}
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Official-test MPJPE with full labels: Full vs.\ No-Forward for each fusion design.}}{9}{figure.7}\protected@file@percent }
+\newlabel{fig:full}{{7}{9}{Official-test MPJPE with full labels: Full vs.\ No-Forward for each fusion design}{figure.7}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Discussion}{9}{section.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{What a thermal reconstruction constrains.}{9}{section*.16}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Capacity and deployment.}{9}{section*.17}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7}Conclusion}{9}{section.7}\protected@file@percent }
+\bibcite{adamw}{1}
+\bibcite{film}{2}
+\bibcite{unet}{3}
+\bibcite{attention}{4}
+\bibcite{mediapipe}{5}
+\bibcite{tap3d}{6}
+\bibcite{tapor}{7}
+\bibcite{hand3d}{8}
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Validation MPJPE at 20\% labeled frames: Full vs.\ No-Forward for Early, Trunk, Late, and Map.}}{10}{figure.8}\protected@file@percent }
+\newlabel{fig:ll20}{{8}{10}{Validation MPJPE at 20\% labeled frames: Full vs.\ No-Forward for Early, Trunk, Late, and Map}{figure.8}{}}
+\gdef \@abspage@last{10}

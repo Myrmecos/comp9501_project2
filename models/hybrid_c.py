@@ -6,7 +6,7 @@ import torch.nn as nn
 
 from .common import InverseUNet, KPFeatureExtractor, PositionRetrievalDecoder, ThermoSpaceEncoder
 from .forward_thermal import ForwardThermal, apply_forward
-from .physics_utils import ambient_normalize, maybe_detach
+from .physics_utils import ambient_normalize, maybe_detach, pose_physics_tensor
 
 
 class HybridC(nn.Module):
@@ -21,11 +21,13 @@ class HybridC(nn.Module):
         detach_physics_for_pose=True,
         use_forward=True,
         use_residual=True,
+        use_physics_in_pose=True,
         **_kwargs,
     ):
         super().__init__()
         self.detach_physics_for_pose = bool(detach_physics_for_pose)
         self.use_forward = bool(use_forward)
+        self.use_physics_in_pose = bool(use_physics_in_pose)
         self.inverse = InverseUNet(in_ch=in_ch, base=inverse_base, out_ch=5)
         self.forward_model = (
             ForwardThermal(use_residual=bool(use_residual)) if self.use_forward else None
@@ -56,10 +58,18 @@ class HybridC(nn.Module):
         kp = self.kp(thermal_n)
         joints0 = self.decoder(spatial, kp)
         mask = torch.sigmoid(prim["mask_logits"])
-        d = maybe_detach(prim["depth"], self.detach_physics_for_pose)
-        e = maybe_detach(prim["emissivity"], self.detach_physics_for_pose)
-        tt = maybe_detach(prim["surface_temp"], self.detach_physics_for_pose)
-        m = maybe_detach(mask, self.detach_physics_for_pose)
+        d = pose_physics_tensor(
+            maybe_detach(prim["depth"], self.detach_physics_for_pose), self.use_physics_in_pose
+        )
+        e = pose_physics_tensor(
+            maybe_detach(prim["emissivity"], self.detach_physics_for_pose), self.use_physics_in_pose
+        )
+        tt = pose_physics_tensor(
+            maybe_detach(prim["surface_temp"], self.detach_physics_for_pose), self.use_physics_in_pose
+        )
+        m = pose_physics_tensor(
+            maybe_detach(mask, self.detach_physics_for_pose), self.use_physics_in_pose
+        )
         d_mean = d.mean(dim=(2, 3))
         d_masked = (d * m).sum(dim=(2, 3)) / m.sum(dim=(2, 3)).clamp(min=1.0)
         d_max = d.amax(dim=(2, 3))

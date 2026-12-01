@@ -198,6 +198,7 @@ def main():
         kp_dim=int(cfg.get("kp_dim", 96)),
         inverse_base=int(cfg.get("inverse_base", 64)),
         use_forward=bool(cfg.get("use_forward", True)),
+        use_physics_in_pose=bool(cfg.get("use_physics_in_pose", True)),
         keep_depth_attached=bool(cfg.get("keep_depth_attached", True)),
         soft_depth_attach=bool(cfg.get("soft_depth_attach", False)),
         use_mask_inv_skip=bool(cfg.get("use_mask_inv_skip", False)),

@@ -1,0 +1,63 @@
+\begin{thebibliography}{1}
+
+\bibitem{adamw}
+Ilya Loshchilov and Frank Hutter.
+\newblock Decoupled weight decay regularization.
+\newblock In {\em International Conference on Learning Representations}, 2019.
+\newblock \href{https://openreview.net/forum?id=Bkg6RiCqY7}{Paper}.
+
+\bibitem{film}
+Ethan Perez, Florian Strub, Harm de~Vries, Vincent Dumoulin, and Aaron
+  Courville.
+\newblock {FiLM}: Visual reasoning with a general conditioning layer.
+\newblock In {\em Proceedings of the AAAI Conference on Artificial
+  Intelligence}, 2018.
+\newblock \href{https://doi.org/10.1609/aaai.v32i1.11671}{Paper}.
+
+\bibitem{unet}
+Olaf Ronneberger, Philipp Fischer, and Thomas Brox.
+\newblock {U-Net}: Convolutional networks for biomedical image segmentation.
+\newblock In {\em Medical Image Computing and Computer-Assisted Intervention},
+  pages 234--241, 2015.
+\newblock \href{https://doi.org/10.1007/978-3-319-24574-4_28}{Paper}.
+
+\bibitem{attention}
+Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones,
+  Aidan~N. Gomez, {\L}ukasz Kaiser, and Illia Polosukhin.
+\newblock Attention is all you need.
+\newblock In {\em Advances in Neural Information Processing Systems},
+  volume~30, 2017.
+\newblock
+  \href{https://proceedings.neurips.cc/paper/7181-attention-is-all-you-need}{Paper}.
+
+\bibitem{mediapipe}
+Fan Zhang, Valentin Bazarevsky, Andrey Vakunov, Andrei Tkachenka, George Sung,
+  Chuo-Ling Chang, and Matthias Grundmann.
+\newblock {MediaPipe Hands}: On-device real-time hand tracking.
+\newblock {\em arXiv preprint arXiv:2006.10214}, 2020.
+\newblock \href{https://arxiv.org/abs/2006.10214}{Paper}.
+
+\bibitem{tap3d}
+Xie Zhang, Chengxiao Li, Xuan Liu, and Chenshu Wu.
+\newblock {TAP3D}: Thermal-assisted {3D} human point clouds.
+\newblock In {\em Proceedings of the 32nd Annual International Conference on
+  Mobile Computing and Networking}, pages 1428--1446, 2026.
+\newblock \href{https://doi.org/10.1145/3795866.3844491}{Paper}.
+
+\bibitem{tapor}
+Xie Zhang, Chengxiao Li, and Chenshu Wu.
+\newblock {TAPOR}: {3D} hand pose reconstruction with fully passive thermal
+  sensing for around-device interactions.
+\newblock {\em Proceedings of the ACM on Interactive, Mobile, Wearable and
+  Ubiquitous Technologies}, 9(2):63:1--63:25, 2025.
+\newblock \href{https://doi.org/10.1145/3729499}{Paper}.
+
+\bibitem{hand3d}
+Christian Zimmermann and Thomas Brox.
+\newblock Learning to estimate {3D} hand pose from single {RGB} images.
+\newblock In {\em Proceedings of the IEEE International Conference on Computer
+  Vision}, pages 4903--4911, 2017.
+\newblock
+  \href{https://openaccess.thecvf.com/content_iccv_2017/html/Zimmermann_Learning_to_Estimate_ICCV_2017_paper.html}{Paper}.
+
+\end{thebibliography}

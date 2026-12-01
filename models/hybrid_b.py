@@ -7,7 +7,7 @@ import torch.nn.functional as F
 
 from .common import ConvBNReLU, FiLM, KPFeatureExtractor, PositionRetrievalDecoder, ResidualConv, ThermoSpaceEncoder
 from .forward_thermal import ForwardThermal, apply_forward
-from .physics_utils import ambient_normalize, maybe_detach
+from .physics_utils import ambient_normalize, maybe_detach, pose_physics_tensor
 
 
 class HybridB(nn.Module):
@@ -21,11 +21,13 @@ class HybridB(nn.Module):
         detach_physics_for_pose=True,
         use_forward=True,
         use_residual=True,
+        use_physics_in_pose=True,
         **_kwargs,
     ):
         super().__init__()
         self.detach_physics_for_pose = bool(detach_physics_for_pose)
         self.use_forward = bool(use_forward)
+        self.use_physics_in_pose = bool(use_physics_in_pose)
         self.thermo = ThermoSpaceEncoder(in_ch, spatial_ch)
         self.prim_head = nn.Sequential(
             ResidualConv(spatial_ch),
@@ -52,10 +54,15 @@ class HybridB(nn.Module):
         refl = F.softplus(raw[:, 3:4])
         mask_logits = raw[:, 4:5]
         fwd = apply_forward(self.forward_model, depth, eps, tt, refl, ambient)
-        d = maybe_detach(depth, self.detach_physics_for_pose)
-        e = maybe_detach(eps, self.detach_physics_for_pose)
+        d = pose_physics_tensor(
+            maybe_detach(depth, self.detach_physics_for_pose), self.use_physics_in_pose
+        )
+        e = pose_physics_tensor(
+            maybe_detach(eps, self.detach_physics_for_pose), self.use_physics_in_pose
+        )
+        tt_pose = pose_physics_tensor(tt, self.use_physics_in_pose)
         cue = torch.cat(
-            [d.mean(dim=(2, 3)), e.mean(dim=(2, 3)), tt.mean(dim=(2, 3)) / 50.0, ambient],
+            [d.mean(dim=(2, 3)), e.mean(dim=(2, 3)), tt_pose.mean(dim=(2, 3)) / 50.0, ambient],
             dim=1,
         )
         spatial = self.film(spatial0, cue)
